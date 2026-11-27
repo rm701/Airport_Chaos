@@ -43,7 +43,7 @@ public class MaxSubarray {
 
     private static int bucket(Flight f){
         try {
-            String time = f.getOriginTime(); //this should be getting the orignial time of the flight, not the status nor airport.
+            String time = f.getStartTime(); //this should be getting the orignial time of the flight, not the status nor airport.
             int hour = Integer.parseInt(time.substring(11, 13));
             int minute = Integer.parseInt(time.substring(14, 16));
             return (hour * 60 + minute) / 5;
@@ -58,7 +58,7 @@ public class MaxSubarray {
             throw new IllegalArgumentException("Cannot analyze an empty load array");
         }
 
-        int maxSum = Integer.MIN_VALUE;
+        int maxSum = 0;
         int low = 0;
         int high = 0;
 
@@ -121,7 +121,7 @@ public class MaxSubarray {
             return new Result(low, high, array[low]);
         }
         
-        int leftSum = Integer.MIN_VALUE;
+        int leftSum = 0;
         int sum = 0;
         int maxLeft = mid;
 
@@ -133,7 +133,7 @@ public class MaxSubarray {
             }
         }
 
-        int rightSum = Integer.MIN_VALUE;
+        int rightSum = 0;
         sum = 0;
         int maxRight = mid + 1;
 
@@ -160,7 +160,6 @@ public class MaxSubarray {
 
         System.out.println("disruption range (Divide and conquer): " + dc.low + " to " + dc.high + " with a total of " + dc.sum + " disruptions.");
         System.out.println("Time: " + time(dc.low * 5) + " to " + time((dc.high + 1) * 5));
-
         System.out.println("The two methods give the same sum: " + (bf.low == dc.low && bf.high == dc.high && bf.sum == dc.sum));
        
     }
