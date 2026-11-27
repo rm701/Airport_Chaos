@@ -43,7 +43,7 @@ public class MaxSubarray {
 
     private static int bucket(Flight f){
         try {
-            String time = f.getStartTime(); //this should be getting the orignial time of the flight, not the status nor airport.
+            String time = f.getOriginTime(); //this should be getting the orignial time of the flight, not the status nor airport.
             int hour = Integer.parseInt(time.substring(11, 13));
             int minute = Integer.parseInt(time.substring(14, 16));
             return (hour * 60 + minute) / 5;
@@ -58,7 +58,7 @@ public class MaxSubarray {
             throw new IllegalArgumentException("Cannot analyze an empty load array");
         }
 
-        int maxSum = 0;
+        int maxSum = Integer.MIN_VALUE;;
         int low = 0;
         int high = 0;
 
@@ -121,7 +121,7 @@ public class MaxSubarray {
             return new Result(low, high, array[low]);
         }
         
-        int leftSum = 0;
+        int leftSum = Integer.MIN_VALUE;;
         int sum = 0;
         int maxLeft = mid;
 
@@ -133,7 +133,7 @@ public class MaxSubarray {
             }
         }
 
-        int rightSum = 0;
+        int rightSum = Integer.MIN_VALUE;
         sum = 0;
         int maxRight = mid + 1;
 
@@ -158,8 +158,8 @@ public class MaxSubarray {
         Result bf = findMaxSubarrayBruteForce(demo);
         Result dc = findMaxSubarray(demo);
 
-        System.out.println("disruption range (Divide and conquer): " + dc.low + " to " + dc.high + " with a total of " + dc.sum + " disruptions.");
-        System.out.println("Time: " + time(dc.low * 5) + " to " + time((dc.high + 1) * 5));
+        System.out.println("disruption range and sum (Divide and conquer): " + dc.low + " to " + dc.high + " with a total of " + dc.sum + " disruptions.");
+        System.out.println("Time: [" + time(dc.low * 5) + ", " + time((dc.high + 1) * 5) + ")");
         System.out.println("The two methods give the same sum: " + (bf.low == dc.low && bf.high == dc.high && bf.sum == dc.sum));
        
     }
@@ -195,10 +195,13 @@ public class MaxSubarray {
         for (int t = 0; t < 1000; t++) {
             int[] a = new int[1 + rnd.nextInt(60)];
             for (int i = 0; i < a.length; i++) a[i] = rnd.nextInt(11) - 5;
+
             Result x = findMaxSubarray(a);
             Result y = findMaxSubarrayBruteForce(a);
-            if (x.sum != y.sum) mismatches++;
+
+            if (x.low != y.low || x.high != y.high || x.sum != y.sum) mismatches++;
         }
+        
         System.out.println("Random tests mismatches: " + mismatches);
     }
 

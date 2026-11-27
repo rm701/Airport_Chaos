@@ -20,6 +20,7 @@ public class MatrixOps {
                 uniqueAirports.add(f.getDestination());
             }
         }
+
         String [] uniqueAirportsArray = uniqueAirports.toArray(new String[0]);
 
         for(int i = 1; i < uniqueAirportsArray.length; i++){
@@ -134,7 +135,7 @@ public class MatrixOps {
     private static long[][] strassen(long[][] A, long[][] B) {
         int n = A.length;
         if(n <= CUTOFF){
-            return ClassicalMultiplication(A, B);
+            return classicalMultiplication(A, B);
         }
 
         int m = n / 2;
@@ -230,7 +231,7 @@ public class MatrixOps {
         }
     }
 
-    public staticvoid runCorrectnessCheck() {
+    public static void runCorrectnessCheck() {
         int [] sizes = {1, 2, 3, 5, 7, 8, 13, 16, 31}; 
         Random rand = new Random(42);
         int savedCutoff = CUTOFF;
@@ -278,10 +279,12 @@ public class MatrixOps {
                 strassenTotal += (System.nanoTime() - startTime);
 
             }
+             System.out.printf("%6d %14.2f %14.2f%n", n, classicalTotal / repeats / 1e6, strassenTotal / repeats / 1e6);
+
         }
 
 
-        System.out.printf("%6d %14.2f %14.2f%n", n, cTotal / repeats / 1e6, sTotal / repeats / 1e6);
+       
 
        
 
