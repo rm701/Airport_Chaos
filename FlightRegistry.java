@@ -7,14 +7,15 @@ public class FlightRegistry {
     private static final long  P = 1_000_003L;
     private final long a;
     private final long b;
-    private int size;
+    private int size;//numbers currenlty stored in the hasj table
     // creates array in which flights will be stored
     private Entry[] table;
     private int tombstoneCount;
     private boolean[] deleted;
 
-     private int lastProbes;
-    private int lastCollisions;
+    private int lastProbes;//numner of positions examined during latest operation 
+    private int lastCollisions;//number of occupied positions
+
     //converts flight ID  into a non-negative integer
     private BigInteger toIntegerKey(String flightId) {
     byte[] bytes = flightId.getBytes(StandardCharsets.UTF_8);
@@ -101,6 +102,7 @@ public class FlightRegistry {
         //starting linear probe
         for(int i=0;i<table.length;i++){
             lastProbes++;//count probes
+            if(Trace.enabled) System.out.println("hash probe:"+ index);
             if(table[index]==null && !deleted[index]){
                 return -1;//position is empty, null meaning no flight is stored and it was nexer deleted just empty
             }
@@ -116,8 +118,12 @@ public class FlightRegistry {
 
     }
     public boolean insert(Flight flight){
-        if(flight == null || flight.getFlightID()==null||flight.getFlightId().isEmpty()){
+        if(flight == null || flight.getFlightID()==null||flight.getFlightID().isEmpty()){
             throw new IllegalArgumentException("invalid flight");
+        }
+        if (flight.getPriority() < 1 || flight.getPriority() > 3) {
+        System.out.println( "Invalid priority");
+        return false;
         }
         //extracting the flight ID
         String flightId = flight.getFlightID();
@@ -139,7 +145,7 @@ public class FlightRegistry {
         //linear probing
         for(int i=0;i<table.length;i++){
             lastProbes++;
-
+            if (Trace.enabled) System.out.println("Hash probe: " + index);
             if(table[index]==null){//checking if the position is available
                 
                 if(deleted[index]){
@@ -154,6 +160,7 @@ public class FlightRegistry {
             lastCollisions++;//if already occupied
             index = (index+1)%table.length;// we move to the next position 
         }
+        //of no positon is available , double the capacity and try again
         rehash(table.length *2);
         return insert(flight);
     }
@@ -177,7 +184,7 @@ public class FlightRegistry {
     }
     private void insertWithoutResize(Entry e){
         int index = hash(e.flightId);
-        while(table[index] != null){
+        while(table[index] != null){//checks if occupied
             index=(index+1) %table.length;
         }
         table[index]=e;
@@ -214,6 +221,15 @@ public class FlightRegistry {
 
     lastProbes = 0;
     lastCollisions = 0;
+}
+public Flight[]  getAllFlights(){
+     Flight[] flights = new Flight[size];
+        int i = 0;
+        for (Entry e : table) {
+            if (e != null) flights[i++] = e.flight;
+        }
+        return flights;
+    }
 }
 
 

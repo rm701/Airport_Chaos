@@ -165,7 +165,10 @@ public static void recoverRunwayClosure(
     // 4. Process flights in priority order
     for (Flight flight : affected) {
 
-        LocalDateTime originalStart = flight.getStartTime();
+        LocalDateTime oldStart = flight.getStartTime();
+        LocalDateTime oldEnd = flight.getEndTime();
+        String oldStatus = flight.getStatus();
+        LocalDateTime originalStart = flight.getOriginalTime();
 
         // 5. Search for an available slot
         LocalDateTime newStart = findEarliestAvailableSlot(
@@ -191,13 +194,15 @@ public static void recoverRunwayClosure(
 
                 System.out.println(
                     flight.getFlightID() +
-                    " rescheduled to " + newStart
+                    " | old: " + oldStart + " - " + oldEnd + " | new: " + newStart + " - " + flight.getEndTime() + " | " + flight.getStatus()
                 );
 
             } else {
 
                 // Unexpected insertion failure: restore original schedule
-                flight.reschedule(originalStart);
+                 flight.setStartTime(oldStart);
+                 flight.setEndTime(oldEnd);
+                 flight.setStatus(oldStatus);
 
                 if (!runwaybst.insert(flight)) {
                     throw new IllegalStateException(
@@ -214,15 +219,13 @@ public static void recoverRunwayClosure(
             cancelled++;
 
             System.out.println(
-                flight.getFlightID() + " cancelled"
+                flight.getFlightID() + " | old: " + oldStart + " - " + oldEnd + " | new: none | CANCELLED"
             );
         }
     }
-
-
-
-
+     System.out.println("Affected: " + affected.length + ", delayed: " + delayed + ", cancelled: " + cancelled + ", total delay minutes: " + totalDelayMinutes);
 }
+
 //scenerio B
 // Scenario B helper
 private static LocalDateTime findEarliestLaterSlot(
@@ -246,6 +249,7 @@ private static LocalDateTime findEarliestLaterSlot(
                         candidateEnd
                 );
 
+        if (conflicts == null) throw new IllegalArgumentException(scheduler.getLastError());
         if (conflicts.isEmpty()) {
             return candidate;
         }
@@ -266,9 +270,11 @@ public static LocalDateTime checkEmergencyInsert(
 
         
 
+        if (conflicts == null) throw new IllegalArgumentException(scheduler.getLastError());
         if (conflicts.isEmpty()) {
 
             System.out.println("Conflict: NO");
+
 
             if (scheduler.addFlight(emergency)) {
                 System.out.println("Emergency flight inserted successfully.");
@@ -396,7 +402,8 @@ public static void massCancel(
         }
 
 }
-        }
+         System.out.println("Affected: " + flights.size() + ", cancelled: " + cancelled + ", delayed: 0, total delay minutes: 0");
+}
   
 
     
