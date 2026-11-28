@@ -6,7 +6,7 @@ public class Sorting{
     public static Flight[] SORT_PRIORITY(Flight[] flights){
         int max = 0;
         for (Flight flight : flights) {
-            if (flight.getPriority() < 1) {
+            if (flight.getPriority() < 1 || flight.getPriority() > 3) {
                 throw new IllegalArgumentException( "Invalid priority: " + flight.getPriority() + " for flight " + flight.getFlightID());
                
         }
@@ -39,7 +39,7 @@ public class Sorting{
 
 
 
-
+        if(Trace.enabled) print(B);
         return B;
     }
 

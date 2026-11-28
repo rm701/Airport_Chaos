@@ -1,5 +1,8 @@
 package analysis;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Random;
 
 public class MaxSubarray {
@@ -28,29 +31,43 @@ public class MaxSubarray {
 
     public static int[] load(Flight[] flights) {
         int[] array = new int[288]; // 24 hours * 60 minutes / 5 minutes = 288 buckets
+        if (flights == null || flights.length == 0) {
+            return array;
+        }
+        LocalDate day = simulationDay(flights);
+
         for (Flight f : flights) {
             String status = f.getStatus();
             if (!(status.equals("CANCELLED") || status.equals("DELAYED"))) {
-               continue;  
+                continue;
             }
-            int index = bucket(f);
-            if(index >= 0 && index < array.length){
+            int index = bucket(f, day);
+            if (index >= 0 && index < array.length) {
                 array[index]++;
             }
         }
         return array;
+        
+        
+    }
+    
+    public static LocalDate simulationDay(Flight[] flights) {
+        LocalDate day = null;
+        for (Flight f : flights) {
+            LocalDate d = f.getOriginalTime().toLocalDate();
+            if (day == null || d.isBefore(day)) {
+                day = d;
+            }
+        }
+        return day;
     }
 
-    private static int bucket(Flight f){
-        try {
-            String time = f.getOriginTime(); //this should be getting the orignial time of the flight, not the status nor airport.
-            int hour = Integer.parseInt(time.substring(11, 13));
-            int minute = Integer.parseInt(time.substring(14, 16));
-            return (hour * 60 + minute) / 5;
-        } catch (StringIndexOutOfBoundsException | NumberFormatException e) {
-            System.err.println("Error parsing time for flight " + f.getFlightID() + ": " + e.getMessage());
-            return -1; // Return an invalid index to indicate an error
+    private static int bucket(Flight f, LocalDate day) {
+        LocalDateTime t = f.getOriginalTime();
+        if (!t.toLocalDate().equals(day)) {
+            return -1;
         }
+        return (t.getHour() * 60 + t.getMinute()) / 5;
     }
 
     public static Result findMaxSubarrayBruteForce(int[] array) {
@@ -121,7 +138,7 @@ public class MaxSubarray {
             return new Result(low, high, array[low]);
         }
         
-        int leftSum = Integer.MIN_VALUE;;
+        int leftSum = Integer.MIN_VALUE;
         int sum = 0;
         int maxLeft = mid;
 
@@ -171,14 +188,14 @@ public class MaxSubarray {
     }
 
     public static void test() {
-        int[] demo = load(new Flight[]{
-            new Flight("AA123", "2023-10-01 08:00", "CANCELLED", 1),
-            new Flight("BA456", "2023-10-01 08:05", "DELAYED", 2),
-            new Flight("CA789", "2023-10-01 08:10", "CANCELLED", 3),
-            new Flight("DA012", "2023-10-01 08:15", "SCHEDULED", 1),
-            new Flight("EA345", "2023-10-01 08:20", "DELAYED", 2),
-            new Flight("FA678", "2023-10-01 08:25", "CANCELLED", 3),
-        });
+    	int[] demo = load(new Flight[]{
+                new Flight("AA123", LocalDateTime.of(2023, 10, 1, 8, 0), "CANCELLED", 1),
+                new Flight("BA456", LocalDateTime.of(2023, 10, 1, 8, 5), "DELAYED", 2),
+                new Flight("CA789", LocalDateTime.of(2023, 10, 1, 8, 10), "CANCELLED", 3),
+                new Flight("DA012", LocalDateTime.of(2023, 10, 1, 8, 15), "SCHEDULED", 1),
+                new Flight("EA345", LocalDateTime.of(2023, 10, 1, 8, 20), "DELAYED", 2),
+                new Flight("FA678", LocalDateTime.of(2023, 10, 1, 8, 25), "CANCELLED", 3),
+            });
 
         System.out.println("D&C   : " + findMaxSubarray(demo));
         System.out.println("Brute : " + findMaxSubarrayBruteForce(demo));
