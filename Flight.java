@@ -2,7 +2,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 
 public class Flight {
-    private String flightID, airline,origin,destination,runway;
+    private String flightID, airline
+    ,origin,destination,runway;
     private LocalDateTime startTime, endTime;
     final LocalDateTime originaltime;
     private int priority;

@@ -6,8 +6,8 @@ import java.util.Comparator;
 
 
 public class CrisisRecovery {
-    private static final int MAX_DELAY_MINUTES=120;
-    private static final int SLOT_STEP_MINUTE = 5;
+    private static final int MAX_DELAY_MINUTES=120;//in scenerio A , al flight can be delayed by atmost at most by 120min
+    private static final int SLOT_STEP_MINUTE = 5;//when searching fro another slot , the program checks every 5min
 
 
     private static boolean overlaps(
@@ -26,7 +26,7 @@ public class CrisisRecovery {
             String closedRunway,
             LocalDateTime closureStart,
             LocalDateTime closureEnd
-        ){
+        ){  //not cancelled and uses a closed runway and occupies the closure period
             return isActive(flight)&& closedRunway.equalsIgnoreCase(flight.getRunway())&&overlaps(flight.getStartTime(),flight.getEndTime(),closureStart,closureEnd);
         }
 
@@ -36,11 +36,13 @@ public class CrisisRecovery {
             LocalDateTime closurestart,
             LocalDateTime closureend){
                 int count =0;
+                //Fisrst pass to count the number of affected flights
                 for(Flight flight : allflights){
                     if(isAffectedByClosure((flight), closedRunway, closurestart, closureend)){
                         count++;
                     }
                 }
+                //store affected flights
                 Flight[] affected = new Flight[count];
                 int index=0;
                 for(Flight flight : allflights){
@@ -56,15 +58,18 @@ public class CrisisRecovery {
                 Arrays.sort(affected, new Comparator<Flight>(){
                     @Override 
                     public int compare(Flight first, Flight second){
+                        //by priority
                         int byPriority = Integer.compare(first.getPriority(), second.getPriority());
 
                         if(byPriority != 0){
                             return byPriority;
                         }
+                        //by start time
                         int byStartTime = first.getStartTime().compareTo(second.getStartTime());
                         if (byStartTime != 0) {
                         return byStartTime;
                             }
+                            //flight ID
 
             return first.getFlightID().compareTo(second.getFlightID());
                 }
@@ -90,12 +95,13 @@ private static LocalDateTime findEarliestAvailableSlot(
         LocalDateTime closureEnd) {
 
     LocalDateTime candidate = closureEnd;
+    //search begins when runway closure ends
 
     // Maximum permitted new starting time
     LocalDateTime latestStart =
-            flight.getStartTime().plusMinutes(MAX_DELAY_MINUTES);
+            flight.getStartTime().plusMinutes(MAX_DELAY_MINUTES);//latest permitted starting time
 
-    while (!candidate.isAfter(latestStart)) {
+    while (!candidate.isAfter(latestStart)) {//continue searching while the candidate time is not later than max permitted ti
 
         LocalDateTime candidateEnd =
                 candidate.plus(flight.getDuration());
@@ -240,8 +246,7 @@ private static LocalDateTime findEarliestLaterSlot(
     while (true) {
 
         LocalDateTime candidateEnd =
-                candidate.plus(emergency.getDuration());
-
+                candidate.plus(emergency.getDuration()
         ArrayList<Flight> conflicts =
                 scheduler.checkRunwayConflict(
                         emergency.getRunway(),
