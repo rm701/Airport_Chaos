@@ -1,0 +1,36 @@
+> BENCHMARK
+Environment: Java 21.0.12.1, Linux, CPUs=4
+--- BST insert/search: sorted vs shuffled start times (repeats=3) ---
+     n      order      insert ms      search ms   height
+   500     sorted          21.66           7.24      499
+   500   shuffled           1.56           0.70       18
+  1000     sorted          28.34          14.21      999
+  1000   shuffled           0.80           0.33       21
+  2000     sorted          79.83          37.39     1999
+  2000   shuffled           1.32           0.66       22
+  4000     sorted         261.73          83.71     3999
+  4000   shuffled           2.97           1.46       25
+Sorted keys give a chain (height n-1, O(n) per operation); shuffled keys stay near O(log n).
+--- Hash lookups at different load factors (capacity=2000, repeats=5) ---
+    load   hit probes  miss probes  ns per lookup
+    0.10         1.28         1.15           2172
+    0.30         2.43         4.05           1041
+    0.50         4.24         2.94            933
+    0.70         1.33         3.59            740
+Probes per lookup grow with the load factor (linear probing); the table resizes at 0.70.
+--- Sorting: counting/radix vs comparison baseline (Arrays.sort used only as the baseline) ---
+       n    counting ms    baseline ms       radix ms    baseline ms
+    1000           0.23           0.71           1.92           1.07
+   10000           1.18           2.11           5.08           4.96
+   50000           1.19          10.01           8.68          50.69
+Counting sort is O(n + k) and radix sort O(d(n + k)); they are not bound by the n log n comparison lower bound.
+--- Classical vs Strassen (ms per multiplication) ---
+Java 21.0.12.1, Linux, CPUs=4, cutoff=64, repeats=3
+    16           0.12           0.14
+    32           0.35           0.30
+    64           0.73           1.02
+   128           2.15           4.61
+   256          21.56          15.41
+   512         197.68          88.22
+Strassen has fewer multiplications but more additions and allocation, so it can lose on small n.
+> EXIT
